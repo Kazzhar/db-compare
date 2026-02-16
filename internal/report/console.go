@@ -64,23 +64,24 @@ func (r *ConsoleReporter) Generate(result *comparison.Result) (string, error) {
 	sb.WriteString("                         AGGREGATION TOTALS\n")
 	sb.WriteString(strings.Repeat("-", 80) + "\n\n")
 
-	sb.WriteString(fmt.Sprintf("%-20s %-8s %-18s %-18s %-6s %s\n",
-		"Column", "Agg", "Source", "Target", "Match", "Max Diff %"))
-	sb.WriteString(fmt.Sprintf("%-20s %-8s %-18s %-18s %-6s %s\n",
+	sb.WriteString(fmt.Sprintf("%-20s %-8s %-18s %-18s %-18s %-6s %s\n",
+		"Column", "Agg", "Source", "Target", "Difference", "Match", "Max Diff %"))
+	sb.WriteString(fmt.Sprintf("%-20s %-8s %-18s %-18s %-18s %-6s %s\n",
 		strings.Repeat("-", 20), strings.Repeat("-", 8),
 		strings.Repeat("-", 18), strings.Repeat("-", 18),
-		strings.Repeat("-", 6), strings.Repeat("-", 10)))
+		strings.Repeat("-", 18), strings.Repeat("-", 6), strings.Repeat("-", 10)))
 
 	for _, as := range result.Summary.AggregationSummary {
 		matchStr := "NO"
 		if as.Match {
 			matchStr = "YES"
 		}
-		sb.WriteString(fmt.Sprintf("%-20s %-8s %-18.2f %-18.2f %-6s %.4f%%\n",
+		sb.WriteString(fmt.Sprintf("%-20s %-8s %-18.2f %-18.2f %-18.2f %-6s %.4f%%\n",
 			truncate(as.ColumnName, 20),
 			as.Aggregation,
 			as.SourceTotal,
 			as.TargetTotal,
+			as.Difference,
 			matchStr,
 			as.MaxDiffPercent))
 	}

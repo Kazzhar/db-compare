@@ -90,6 +90,23 @@ func (e *Engine) Compare(ctx context.Context, config Config) (*Result, error) {
 		return nil, fmt.Errorf("failed to execute target query: %w", targetErr)
 	}
 
+	// Show sample rows if requested
+	if config.ShowSampleRows > 0 {
+		numSampleRows := min(config.ShowSampleRows, len(sourceResult.Rows))
+		fmt.Printf("\n[INFO] Sample rows from SOURCE query (first %d of %d):\n", numSampleRows, len(sourceResult.Rows))
+		for i := 0; i < numSampleRows; i++ {
+			fmt.Printf("  Row %d: %+v\n", i+1, sourceResult.Rows[i])
+		}
+		fmt.Println()
+
+		numSampleRows = min(config.ShowSampleRows, len(targetResult.Rows))
+		fmt.Printf("[INFO] Sample rows from TARGET query (first %d of %d):\n", numSampleRows, len(targetResult.Rows))
+		for i := 0; i < numSampleRows; i++ {
+			fmt.Printf("  Row %d: %+v\n", i+1, targetResult.Rows[i])
+		}
+		fmt.Println()
+	}
+
 	// Build maps keyed by group
 	start := time.Now()
 	fmt.Println("[INFO] Building source group map...")
@@ -299,6 +316,8 @@ func (e *Engine) calculateSummary(result *Result, config Config) Summary {
 	for _, agg := range config.Aggregations {
 		key := fmt.Sprintf("%s_%s", agg.Aggregation, agg.ColumnName)
 		if as, ok := aggTotals[key]; ok {
+			// Calculate final difference
+			as.Difference = as.TargetTotal - as.SourceTotal
 			summary.AggregationSummary = append(summary.AggregationSummary, *as)
 		}
 	}
@@ -367,4 +386,11 @@ func lowerString(s string) string {
 		result[i] = c
 	}
 	return string(result)
+}
+
+func min(a, b int) int {
+	if a < b {
+		return a
+	}
+	return b
 }

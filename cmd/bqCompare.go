@@ -35,6 +35,8 @@ var (
 	aggregations     string
 	verbose          bool
 	dryRun           bool
+	showQuery        bool
+	showSampleRows   int
 	timeColumn       string
 	startDate        string
 	endDate          string
@@ -77,6 +79,8 @@ func init() {
 	bqCompareCmd.Flags().StringVar(&aggregations, "aggregations", "SUM,COUNT,AVG,MIN,MAX", "Aggregation types (comma-separated)")
 	bqCompareCmd.Flags().BoolVarP(&verbose, "verbose", "v", false, "Verbose output")
 	bqCompareCmd.Flags().BoolVar(&dryRun, "dry-run", false, "Print generated queries without executing")
+	bqCompareCmd.Flags().BoolVar(&showQuery, "show-query", false, "Print generated SQL queries before execution")
+	bqCompareCmd.Flags().IntVar(&showSampleRows, "show-sample-rows", 0, "Number of sample rows to display from query results (0 = none)")
 	bqCompareCmd.Flags().StringVar(&timeColumn, "time-column", "", "Column to use for time filtering (must exist in schema)")
 	bqCompareCmd.Flags().StringVar(&startDate, "start-date", "", "Start date for time filter (YYYY-MM-DD)")
 	bqCompareCmd.Flags().StringVar(&endDate, "end-date", "", "End date for time filter (YYYY-MM-DD)")
@@ -191,13 +195,26 @@ func runBqCompare(cmd *cobra.Command, args []string) error {
 		return fmt.Errorf("failed to build target query: %w", err)
 	}
 
-	// Dry run: print queries and exit
-	if dryRun {
-		fmt.Println("=== Source Query ===")
+	// Show queries if requested (verbose or show-query flag)
+	if showQuery || verbose {
+		fmt.Println("\n=== Source Query ===")
 		fmt.Println(sourceQuery)
 		fmt.Println()
 		fmt.Println("=== Target Query ===")
 		fmt.Println(targetQuery)
+		fmt.Println()
+	}
+
+	// Dry run: print queries and exit
+	if dryRun {
+		if !showQuery && !verbose {
+			// If queries weren't shown yet, show them now
+			fmt.Println("=== Source Query ===")
+			fmt.Println(sourceQuery)
+			fmt.Println()
+			fmt.Println("=== Target Query ===")
+			fmt.Println(targetQuery)
+		}
 		return nil
 	}
 
@@ -250,6 +267,7 @@ func runBqCompare(cmd *cobra.Command, args []string) error {
 		Tolerance:      tolerance,
 		ProjectID:      proj,
 		TimeFilter:     timeFilter,
+		ShowSampleRows: showSampleRows,
 	}
 
 	if verbose {

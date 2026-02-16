@@ -17,6 +17,7 @@ type Config struct {
 	Tolerance      float64
 	ProjectID      string
 	TimeFilter     *query.TimeFilter
+	ShowSampleRows int
 }
 
 // ColumnResult holds comparison result for a single aggregated column
@@ -69,5 +70,6 @@ type AggregationSummary struct {
 	SourceTotal    float64
 	TargetTotal    float64
 	Match          bool
+	Difference 	   float64
 	MaxDiffPercent float64
 }

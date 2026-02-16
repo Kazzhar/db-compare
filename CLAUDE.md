@@ -85,3 +85,11 @@ db-compare bqCompare \
   --target-schema ./table2.json \
   --no-pk
 ```
+
+## Debugging & Verification Flags
+
+- `--show-query`: Print generated SQL queries before execution (without stopping)
+- `--show-sample-rows N`: Display first N rows from query results to verify data
+- `--dry-run`: Print queries and exit without executing
+- `--verbose`: Show all debug info including queries and timing
+- `--billing-project`: Specify project for query execution/billing (reservation control)
